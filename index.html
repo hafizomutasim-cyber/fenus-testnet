@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بصيرة الأعمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>try{Pi.init({version:"2.0"})}catch(e){}</script>
+<style>
+:root{--bg:#EEF3F1;--ink:#10231F;--mut:#5B6F69;--card:#fff;--line:#D3DFDA;--acc:#0F766E;--acc2:#B45309;--bad:#B42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0C1815;--ink:#E7F0ED;--mut:#93A9A2;--card:#12241F;--line:#25403A;--acc:#2DD4BF;--acc2:#F59E0B;--bad:#F87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;font-weight:800;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:9px 4px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:0}
+.big.neg{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{border-top:2px solid var(--acc);padding-top:6px}
+.kpi b{display:block;font-size:20px}.kpi span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}
+.btn{border:0;background:var(--acc);color:#fff;font:inherit;font-weight:800;padding:12px 18px;border-radius:12px;cursor:pointer;width:100%;margin-top:12px}
+.btn.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>بصيرة الأعمال</h1>
+<p class="sub">قيّم فكرة مشروعك بالأرقام قبل أن تستثمر فيها.</p>
+
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="a">دراسة الجدوى</button>
+<button role="tab" aria-selected="false" data-t="b">القوة والضعف</button>
+<button role="tab" aria-selected="false" data-t="c">ماذا لو</button>
+</div>
+
+<section id="a" class="on">
+<div class="card">
+<p class="note" style="margin:0">الربح الشهري المتوقع</p>
+<p class="big" id="profit">0</p>
+<div class="kpis">
+<div class="kpi"><b id="be">-</b><span>نقطة التعادل (وحدة/شهر)</span></div>
+<div class="kpi"><b id="roi">-</b><span>العائد السنوي على رأس المال</span></div>
+<div class="kpi"><b id="pb">-</b><span>مدة استرداد رأس المال</span></div>
+<div class="kpi"><b id="mg">-</b><span>ربح الوحدة الواحدة</span></div>
+</div></div>
+<div class="card">
+<label for="cap">رأس المال المستثمر</label><input id="cap" type="number" inputmode="decimal" value="100000">
+<label for="fix">التكاليف الثابتة شهرياً (إيجار، رواتب...)</label><input id="fix" type="number" inputmode="decimal" value="8000">
+<div class="row">
+<div><label for="prc">سعر بيع الوحدة</label><input id="prc" type="number" inputmode="decimal" value="50"></div>
+<div><label for="vc">تكلفة الوحدة</label><input id="vc" type="number" inputmode="decimal" value="30"></div>
+</div>
+<label for="un">المبيعات المتوقعة شهرياً (وحدة)</label><input id="un" type="number" inputmode="decimal" value="700">
+</div>
+<div class="card">
+<table><thead><tr><th>السيناريو</th><th>المبيعات</th><th>الربح الشهري</th></tr></thead><tbody id="sc"></tbody></table>
+<p class="note" style="margin:10px 0 0">المتحفظ أقل بـ 25% من توقعك، والمتفائل أعلى بـ 25%.</p>
+</div>
+</section>
+
+<section id="b">
+<div class="card">
+<label for="s">نقاط القوة</label><textarea id="s" rows="3" placeholder="مثال: خبرة في المجال، موقع مميز"></textarea>
+<label for="w">نقاط الضعف</label><textarea id="w" rows="3" placeholder="مثال: رأس مال محدود"></textarea>
+<label for="o">الفرص</label><textarea id="o" rows="3" placeholder="مثال: طلب متزايد في السوق"></textarea>
+<label for="t">التهديدات</label><textarea id="t" rows="3" placeholder="مثال: منافسون كبار"></textarea>
+<button class="btn" id="gen">إعداد التقرير</button>
+</div>
+<div class="card" id="repbox" hidden>
+<pre id="rep"></pre>
+<button class="btn alt" id="cp">نسخ التقرير</button>
+</div>
+</section>
+
+<section id="c">
+<div class="card">
+<p class="note" style="margin:0">الربح الشهري بعد التعديل</p>
+<p class="big" id="wp">0</p>
+<p class="note" id="wd" style="margin:4px 0 0"></p>
+</div>
+<div class="card">
+<label for="dp">تغيير السعر: <b id="dpv">0%</b></label><input id="dp" type="range" min="-30" max="30" value="0">
+<label for="du">تغيير المبيعات: <b id="duv">0%</b></label><input id="du" type="range" min="-50" max="50" value="0">
+<label for="dc">تغيير تكلفة الوحدة: <b id="dcv">0%</b></label><input id="dc" type="range" min="-30" max="30" value="0">
+<p class="note" style="margin-bottom:0">الأرقام الأساسية تؤخذ من تبويب دراسة الجدوى.</p>
+</div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const n=id=>parseFloat($(id).value)||0;
+const f=x=>Math.round(x).toLocaleString('en-US');
+function calc(price,vc,un,fix){const m=price-vc;return{m,profit:un*m-fix}}
+function render(){
+const cap=n('cap'),fix=n('fix'),p=n('prc'),vc=n('vc'),u=n('un');
+const r=calc(p,vc,u,fix);
+$('profit').textContent=f(r.profit);$('profit').className='big'+(r.profit<0?' neg':'');
+$('mg').textContent=f(r.m);
+$('be').textContent=r.m>0?f(Math.ceil(fix/r.m)):'غير ممكن';
+$('roi').textContent=cap>0?(r.profit*12/cap*100).toFixed(1)+'%':'-';
+$('pb').textContent=(r.profit>0&&cap>0)?(cap/r.profit).toFixed(1)+' شهر':'لا يُسترد';
+$('sc').innerHTML=[['متحفظ',.75],['واقعي',1],['متفائل',1.25]].map(([a,k])=>{
+const q=calc(p,vc,u*k,fix).profit;
+return `<tr><td>${a}</td><td>${f(u*k)}</td><td style="color:${q<0?'var(--bad)':'inherit'}">${f(q)}</td></tr>`}).join('');
+whatif();
+}
+function whatif(){
+const dp=+$('dp').value,du=+$('du').value,dc=+$('dc').value;
+$('dpv').textContent=dp+'%';$('duv').textContent=du+'%';$('dcv').textContent=dc+'%';
+const base=calc(n('prc'),n('vc'),n('un'),n('fix')).profit;
+const w=calc(n('prc')*(1+dp/100),n('vc')*(1+dc/100),n('un')*(1+du/100),n('fix')).profit;
+$('wp').textContent=f(w);$('wp').className='big'+(w<0?' neg':'');
+const d=w-base;
+$('wd').textContent=d===0?'نفس الربح الأساسي':(d>0?'زيادة ':'نقص ')+f(Math.abs(d))+' عن الوضع الحالي';
+}
+function report(){
+const cap=n('cap'),fix=n('fix'),p=n('prc'),vc=n('vc'),u=n('un');
+const r=calc(p,vc,u,fix),be=r.m>0?Math.ceil(fix/r.m):null;
+const roi=cap>0?(r.profit*12/cap*100).toFixed(1):'-';
+const pb=(r.profit>0&&cap>0)?(cap/r.profit).toFixed(1)+' شهر':'لا يُسترد بهذه الأرقام';
+const verdict=r.profit<=0?'المشروع بهذه الأرقام لا يحقق ربحاً. راجع السعر أو التكاليف قبل الاستثمار.':
+(pb.startsWith('لا')||parseFloat(pb)>36?'المشروع مربح لكن استرداد رأس المال بطيء. فكّر في تقليل التكاليف أو رفع المبيعات.':'المشروع مجدٍ مالياً بهذه الأرقام، ويُنصح باختباره على نطاق صغير أولاً.');
+const g=id=>$(id).value.trim()||'لم تُذكر';
+return `تقرير تقييم المشروع\n\nأولاً: الأرقام الأساسية\n- رأس المال: ${f(cap)}\n- التكاليف الثابتة الشهرية: ${f(fix)}\n- ربح الوحدة: ${f(r.m)}\n- الربح الشهري المتوقع: ${f(r.profit)}\n- نقطة التعادل: ${be?f(be)+' وحدة شهرياً':'غير ممكنة'}\n- العائد السنوي: ${roi}%\n- مدة الاسترداد: ${pb}\n\nثانياً: السيناريوهات (ربح شهري)\n- متحفظ: ${f(calc(p,vc,u*.75,fix).profit)}\n- واقعي: ${f(r.profit)}\n- متفائل: ${f(calc(p,vc,u*1.25,fix).profit)}\n\nثالثاً: تحليل القوة والضعف\nالقوة: ${g('s')}\nالضعف: ${g('w')}\nالفرص: ${g('o')}\nالتهديدات: ${g('t')}\n\nرابعاً: الخلاصة\n${verdict}`}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+['cap','fix','prc','vc','un'].forEach(i=>$(i).oninput=render);
+['dp','du','dc'].forEach(i=>$(i).oninput=whatif);
+$('gen').onclick=()=>{$('rep').textContent=report();$('repbox').hidden=false;$('repbox').scrollIntoView({behavior:'smooth'})};
+$('cp').onclick=()=>{const t=$('rep').textContent;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('cp').textContent='تم النسخ'}).catch(()=>{$('cp').textContent='حدد النص وانسخه يدوياً'})};
+render();
+</script>
+</body>
+</html>
